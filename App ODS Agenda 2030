@@ -1,0 +1,66 @@
+import streamlit as st
+import openai
+
+# --- CONFIGURAÇÃO DA PÁGINA ---
+st.set_page_config(page_title="Guia ODS 2030", page_icon="🌍", layout="wide")
+
+# --- SUA CHAVE API (IMPORTANTE) ---
+# Substitua pelo seu código da OpenAI ou use o segredo do Streamlit
+openai.api_key = "SUA_CHAVE_AQUI_DE_VERDADE"
+
+# --- 1. O DICIONÁRIO DE DADOS (O que você pediu agora) ---
+ods_lista = {
+    "ODS 1: Erradicação da Pobreza": "Acabar com a pobreza em todas as suas formas. DICA: Foque em capacitação técnica para grupos vulneráveis.",
+    "ODS 2: Fome Zero": "Erradicar a fome e promover agricultura sustentável. DICA: Incentive hortas comunitárias e merenda escolar local.",
+    "ODS 3: Saúde e Bem-Estar": "Assegurar uma vida saudável para todos. DICA: Invista em programas de saúde mental e prevenção.",
+    "ODS 4: Educação de Qualidade": "Garantir educação inclusiva e equitativa. DICA: Promova cursos de alfabetização digital.",
+    "ODS 5: Igualdade de Gênero": "Alcançar a igualdade de gênero. DICA: Implemente políticas de igualdade salarial.",
+    "ODS 6: Água Limpa e Saneamento": "Gestão sustentável da água. DICA: Monitore perdas na rede e adote sistemas de reuso.",
+    "ODS 7: Energia Limpa": "Energia barata e sustentável. DICA: Estude painéis solares em prédios públicos.",
+    "ODS 8: Trabalho Decente": "Crescimento econômico e emprego digno. DICA: Apoie o microempreendedor local.",
+    "ODS 9: Indústria e Inovação": "Infraestrutura resiliente e inovação. DICA: Digitalize processos para reduzir papel.",
+    "ODS 10: Redução das Desigualdades": "Reduzir a desigualdade social. DICA: Crie editais que priorizem a diversidade.",
+    "ODS 11: Cidades Sustentáveis": "Cidades inclusivas e seguras. DICA: Melhore a iluminação pública (LED) e espaços verdes.",
+    "ODS 12: Consumo Responsável": "Padrões de consumo sustentáveis. DICA: Implemente a coleta seletiva rigorosa.",
+    "ODS 13: Ação Contra a Mudança Global": "Combater a mudança climática. DICA: Planeje contingências para desastres naturais.",
+    "ODS 14: Vida na Água": "Conservar oceanos e rios. DICA: Controle o descarte de resíduos químicos.",
+    "ODS 15: Vida Terrestre": "Proteger ecossistemas terrestres. DICA: Recupere áreas degradadas ou matas ciliares.",
+    "ODS 16: Paz e Justiça": "Instituições eficazes e transparentes. DICA: Aumente a transparência com dados abertos.",
+    "ODS 17: Parcerias": "Fortalecer a parceria global. DICA: Busque convênios entre prefeitura e empresas."
+}
+
+# --- 2. INTERFACE DO APP ---
+st.title("🌍 Consultor ODS - Agenda 2030")
+st.markdown("---")
+
+# Menu Lateral com a descrição dos ODS
+with st.sidebar:
+    st.header("Biblioteca de Consulta")
+    escolha = st.selectbox("Selecione um ODS:", list(ods_lista.keys()))
+    st.write("---")
+    st.success(f"**O que focar:**\n\n {ods_lista[escolha]}")
+
+# Espaço da IA
+st.write("### 🤖 Assistente de IA: Como posso ajudar no seu trabalho?")
+st.info("Perqunte como aplicar um ODS no seu setor, cargo ou cidade.")
+
+user_input = st.text_input("Digite sua dúvida aqui (ex: Como aplicar o ODS 5 no RH?)")
+
+if user_input:
+    with st.spinner('Aguarde, a IA está analisando os indicadores...'):
+        try:
+            response = openai.chat.completions.create(
+                model="gpt-3.5-turbo",
+                messages=[
+                    {"role": "system", "content": "Você é um consultor especialista em ODS focado em funcionários de empresas e municípios. Responda com 1 ação prática e 1 indicador de sucesso."},
+                    {"role": "user", "content": user_input}
+                ]
+            )
+            st.markdown("#### ✅ Sugestão de Ação:")
+            st.write(response.choices[0].message.content)
+        except Exception as e:
+            st.error("Ops! Verifique sua chave API ou conexão.")
+
+# Rodapé simples
+st.markdown("---")
+st.caption("Foco em Simplicidade e Ação Local.")
